@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW WEB - Firebase Manager</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080b12;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    background: #111827;
+    padding: 25px;
+    border: 1px solid #263449;
+    border-radius: 16px;
+}
+
+.logo {
+    text-align: center;
+    color: #00d9ff;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9ca3af;
+    margin: 10px 0 25px;
+    font-size: 13px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    color: #d1d5db;
+    font-size: 14px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px;
+    background: #080d18;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+input:focus, textarea:focus {
+    border-color: #00d9ff;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    background: #00c9e8;
+    color: #001018;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+.status {
+    margin-top: 18px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #080d18;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    margin-top: 22px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">⚡ FLOW WEB</div>
+    <div class="subtitle">Firebase Latest Account Manager</div>
+
+    <label>Garena UID</label>
+    <input
+        type="text"
+        id="uid"
+        placeholder="Enter UID"
+        inputmode="numeric"
+    >
+
+    <label>JWT Token</label>
+    <textarea
+        id="jwt"
+        placeholder="Paste JWT token here"
+    ></textarea>
+
+    <button id="updateBtn" onclick="updateFirebase()">
+        UPDATE FIREBASE
+    </button>
+
+    <div class="status" id="status">
+        Status: Waiting for update...
+    </div>
+
+    <div class="footer">
+        FLOW OWNER • Firebase Manager
+    </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+
+// ==================================
+// FIREBASE CONFIGURATION
+// ==================================
+
+const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "flowweb-1753d.firebaseapp.com",
+    databaseURL: "https://flowweb-1753d-default-rtdb.firebaseio.com",
+    projectId: "flowweb-1753d",
+    storageBucket: "YOUR_STORAGE_BUCKET",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+};
+
+// ==================================
+// INITIALIZE FIREBASE
+// ==================================
+
+firebase.initializeApp(firebaseConfig);
+
+const database = firebase.database();
+
+// ==================================
+// UPDATE LATEST ACCOUNT
+// ==================================
+
+async function updateFirebase() {
+
+    const uid = document.getElementById("uid").value.trim();
+    const jwt = document.getElementById("jwt").value.trim();
+
+    const status = document.getElementById("status");
+    const button = document.getElementById("updateBtn");
+
+    if (!uid || !jwt) {
+        status.innerText = "Please enter UID and JWT token.";
+        return;
+    }
+
+    if (!/^\d+$/.test(uid)) {
+        status.innerText = "Invalid UID. Numbers only.";
+        return;
+    }
+
+    button.disabled = true;
+    button.innerText = "UPDATING...";
+
+    status.innerText = "Connecting to Firebase...";
+
+    try {
+
+        await database.ref("latest_account").update({
+
+            uid: uid,
+
+            jwt: jwt,
+
+            updated_at: new Date().toISOString()
+
+        });
+
+        status.innerText = "SUCCESS: Firebase latest_account updated!";
+
+        document.getElementById("uid").value = "";
+        document.getElementById("jwt").value = "";
+
+    } catch (error) {
+
+        status.innerText = "ERROR: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "UPDATE FIREBASE";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
