@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deposit Test Page - FLOW Gateway</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      background: #F4F7FE;
+      color: #1B2559;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(112, 144, 176, 0.16);
+    }
+    h2 { margin: 0 0 6px; font-size: 20px; color: #1B2559; }
+    .sub { margin: 0 0 18px; font-size: 13px; color: #707EAE; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #2B3674; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #E0E5F2;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
+      color: #1B2559;
+    }
+    input:focus { border-color: #7450FE; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #7450FE;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline {
+      background: #EDF2FF;
+      color: #7450FE;
+      margin-top: 10px;
+    }
+    .qr-box {
+      display: none;
+      text-align: center;
+      background: #F4F7FE;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .qr-box img {
+      width: 210px;
+      height: 210px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .txn-badge {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7450FE;
+      background: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      word-break: break-word;
+    }
+    .status.ok { display: block; background: #E6FFFA; color: #047857; }
+    .status.warn { display: block; background: #FEF3C7; color: #92400E; }
+    .status.err { display: block; background: #FFE4E6; color: #BE123C; }
+    .mini { font-size: 11px; color: #707EAE; margin-top: 12px; text-align: center; }
+    pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      display: none;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Deposit Funds</h2>
+    <p class="sub">Test deposit page connected to FLOW Central Gateway</p>
+
+    <label for="amount">Amount (₹)</label>
+    <input type="number" id="amount" placeholder="e.g. 10" min="1" step="0.01" />
+    <button class="btn" id="genBtn" onclick="generateQR()">Generate UPI QR</button>
+
+    <div class="qr-box" id="qrBox">
+      <img id="qrImg" alt="UPI QR Code" />
+      <div class="txn-badge" id="txnBadge"></div>
+      <p style="font-size:12px;color:#707EAE;margin:8px 0 0;">
+        Scan &amp; pay, then enter your 12-digit UTR below
+      </p>
+    </div>
+
+    <div id="utrSection" style="display:none;margin-top:14px;">
+      <label for="utr">UTR / Reference Number</label>
+      <input type="text" id="utr" placeholder="Enter 12-digit UTR" />
+      <button class="btn" id="verifyBtn" onclick="verifyPayment()">Verify &amp; Deposit</button>
+    </div>
+
+    <div class="status" id="statusBox"></div>
+    <pre id="debugLog"></pre>
+    <p class="mini">Powered by FLOW Central Payment Verification Gateway</p>
+  </div>
+
+  <script>
+    // ================= CONFIG (APNI VALUES YAHAN DAALO) =================
+    const MERCHANT_UPI_ID = "yourupi@fam";              // Jis Gmail se notification aayega uska UPI ID
+    const MERCHANT_NAME   = "FLOW STORE";
+    const GATEWAY_API_URL = "https://flowgateway.vercel.app/api/verify";
+    const GATEWAY_API_KEY = "fgw_live_E6J9CjzDe3X9Cbrk8FfPBzay4OwKZ6tbBOp9ZQTqYbE";
+
+    // Aapka ALAG (Second) Test Firebase Realtime Database URL (no trailing slash)
+    const TEST_FIREBASE_URL = "https://flowweb-1753d-default-rtdb.firebaseio.com";
+    // ====================================================================
+
+    let currentTxnId = "";
+    let currentAmount = 0;
+
+    function showStatus(type, msg) {
+      const box = document.getElementById("statusBox");
+      box.className = "status " + type;
+      box.textContent = msg;
+    }
+
+    function showDebug(obj) {
+      const pre = document.getElementById("debugLog");
+      pre.style.display = "block";
+      pre.textContent = typeof obj === "string" ? obj : JSON.stringify(obj, null, 2);
+    }
+
+    function generateQR() {
+      const amtInput = parseFloat(document.getElementById("amount").value);
+      if (!amtInput || amtInput <= 0) {
+        showStatus("err", "Valid amount enter karo.");
+        return;
+      }
+
+      currentAmount = Number(amtInput.toFixed(2));
+      currentTxnId = "DEP_" + Date.now();
+
+      const upiLink = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${currentAmount}&cu=INR&tn=${encodeURIComponent(currentTxnId)}`;
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiLink)}`;
+
+      document.getElementById("qrImg").src = qrApi;
+      document.getElementById("txnBadge").textContent = "TXN: " + currentTxnId + " | ₹" + currentAmount;
+      document.getElementById("qrBox").style.display = "block";
+      document.getElementById("utrSection").style.display = "block";
+      document.getElementById("statusBox").style.display = "none";
+      document.getElementById("debugLog").style.display = "none";
+    }
+
+    async function saveToTestFirebase(payload) {
+      if (!TEST_FIREBASE_URL || TEST_FIREBASE_URL.includes("your-second-test-db")) {
+        return { skipped: true, reason: "TEST_FIREBASE_URL not configured" };
+      }
+      const res = await fetch(`${TEST_FIREBASE_URL}/deposits/${currentTxnId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function verifyPayment() {
+      const utr = document.getElementById("utr").value.trim().toUpperCase();
+      if (!utr) {
+        showStatus("err", "UTR number enter karo.");
+        return;
+      }
+
+      const btn = document.getElementById("verifyBtn");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      showStatus("warn", "Gateway se payment verify ho raha hai...");
+
+      try {
+        const res = await fetch(GATEWAY_API_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + GATEWAY_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            utr: utr,
+            transaction_id: currentTxnId,
+            amount: currentAmount
+          })
+        });
+
+        const data = await res.json();
+        showDebug(data);
+
+        if (data.success && data.status === "SUCCESS") {
+          await saveToTestFirebase({
+            transaction_id: currentTxnId,
+            utr: utr,
+            amount: currentAmount,
+            status: "SUCCESS",
+            verified_at: Math.floor(Date.now() / 1000)
+          });
+          showStatus("ok", "SUCCESS! ₹" + currentAmount + " verify ho gaya aur test Firebase mein save ho gaya.");
+        } else if (data.status === "PENDING") {
+          showStatus("warn", "PENDING: " + (data.message || "Payment email abhi sync nahi hua. Sync Now karke dubara try karo."));
+        } else {
+          showStatus("err", "FAILED: " + (data.message || "Payment verification failed."));
+        }
+      } catch (err) {
+        showStatus("err", "Request Error (ya CORS issue): " + err.message);
+        showDebug(err.toString());
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Deposit";
+      }
+    }
+  </script>
+</body>
+</html>
