@@ -3,106 +3,411 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FLOW WEB - Firebase Manager</title>
+<title>FLOW WEB - Account Manager</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #070b14;
+    --card: #101827;
+    --border: #25344a;
+    --cyan: #00d9ff;
+    --blue: #4263ff;
+    --text: #f8fafc;
+    --muted: #8998ad;
 }
 
 body {
-    margin: 0;
-    background: #080b12;
-    color: #fff;
-    font-family: Arial, sans-serif;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+    background:
+        radial-gradient(ellipse at 15% 0%, #10334b 0%, transparent 40%),
+        radial-gradient(ellipse at 90% 30%, #171e49 0%, transparent 38%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Inter', Arial, sans-serif;
+    padding: 25px 15px;
 }
 
 .container {
+    max-width: 470px;
     width: 100%;
-    max-width: 440px;
-    background: #111827;
-    padding: 25px;
-    border: 1px solid #263449;
-    border-radius: 16px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .logo {
-    text-align: center;
-    color: #00d9ff;
-    font-size: 27px;
-    font-weight: bold;
+    height: 48px;
+    width: 48px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    color: #00141c;
+    background: linear-gradient(135deg, #00e5ff, #4380ff);
+    box-shadow: 0 5px 25px #00d9ff35;
 }
 
-.subtitle {
-    text-align: center;
-    color: #9ca3af;
-    margin: 10px 0 25px;
-    font-size: 13px;
+.brand h1 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
-label {
-    display: block;
-    margin: 15px 0 8px;
-    color: #d1d5db;
+.brand p {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+}
+
+.online {
+    background: #102d29;
+    color: #35e7ad;
+    border: 1px solid #1c6551;
+    padding: 8px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* HERO */
+
+.hero {
+    padding: 25px;
+    border-radius: 19px;
+    border: 1px solid #1e526a;
+    background: linear-gradient(125deg, #10344a, #14223b 65%, #191b3b);
+    margin-bottom: 23px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero:after {
+    content: "⚡";
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    font-size: 95px;
+    opacity: .08;
+}
+
+.hero small {
+    color: #79eaff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h2 {
+    font-size: 23px;
+    margin: 10px 0;
+    font-weight: 800;
+}
+
+.hero p {
+    color: #a7c4d8;
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 280px;
+}
+
+/* CARDS */
+
+.card {
+    background: linear-gradient(145deg, #121d2d, #0e1725);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 35px #00000025;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.card-icon {
+    height: 38px;
+    width: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #0b3446;
+    color: var(--cyan);
+    font-size: 18px;
+}
+
+.card-title h3 {
     font-size: 14px;
+    font-weight: 700;
+}
+
+.card-title p {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.tag {
+    color: #34d6ff;
+    background: #103044;
+    padding: 6px 9px;
+    font-size: 9px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+/* INPUTS */
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field label {
+    display: block;
+    color: #aab8c9;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.input-wrap {
+    position: relative;
 }
 
 input, textarea {
     width: 100%;
+    background: #080f1c;
+    border: 1px solid #293b52;
+    border-radius: 10px;
     padding: 14px;
-    background: #080d18;
-    border: 1px solid #334155;
-    border-radius: 9px;
-    color: white;
+    color: #eaf8ff;
     outline: none;
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 12px;
+    transition: .2s;
+}
+
+input:focus, textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px #00d9ff12;
 }
 
 textarea {
     resize: vertical;
-    min-height: 120px;
+    min-height: 105px;
+    line-height: 1.6;
+    padding-right: 48px;
 }
 
-input:focus, textarea:focus {
-    border-color: #00d9ff;
+.jwt-field {
+    -webkit-text-security: disc;
 }
+
+.jwt-field.revealed {
+    -webkit-text-security: none;
+}
+
+.eye-btn {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: #1b2b40;
+    border-radius: 8px;
+    color: #8ceaff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.eye-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* BUTTONS */
 
 button {
-    width: 100%;
-    padding: 15px;
-    margin-top: 22px;
-    background: #00c9e8;
-    color: #001018;
-    border: none;
-    border-radius: 9px;
-    font-weight: bold;
-    font-size: 15px;
+    font-family: inherit;
     cursor: pointer;
 }
 
-button:disabled {
-    opacity: .5;
+.primary-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #00d9ff, #4779ff);
+    color: #03101d;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .8px;
+    box-shadow: 0 6px 22px #00cfff20;
+    transition: .2s;
 }
 
-.status {
-    margin-top: 18px;
-    padding: 13px;
-    border-radius: 8px;
-    background: #080d18;
-    font-size: 13px;
-    overflow-wrap: anywhere;
+.primary-btn:active {
+    transform: scale(.98);
 }
+
+.primary-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.secondary-btn {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #344a63;
+    border-radius: 9px;
+    background: #172337;
+    color: #b8d9ed;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+/* LINK */
+
+.link-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px;
+    border-radius: 13px;
+    border: 1px solid #15516b;
+    background: linear-gradient(110deg, #102b3e, #131d32);
+    text-decoration: none;
+    color: white;
+    transition: .2s;
+}
+
+.link-card:active {
+    transform: scale(.98);
+}
+
+.link-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.link-icon {
+    height: 40px;
+    width: 40px;
+    display: grid;
+    place-items: center;
+    background: #123c50;
+    color: var(--cyan);
+    border-radius: 11px;
+    font-size: 20px;
+}
+
+.link-left h4 {
+    font-size: 12px;
+}
+
+.link-left p {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.arrow {
+    color: var(--cyan);
+    font-size: 20px;
+}
+
+/* STATUS */
+
+.status {
+    padding: 14px;
+    background: #0a1421;
+    border: 1px solid #24364c;
+    border-radius: 11px;
+    font-size: 11px;
+    color: #a9c5d9;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    margin-top: 18px;
+}
+
+.status.success {
+    border-color: #17634d;
+    color: #42e7ae;
+}
+
+.status.error {
+    border-color: #713a43;
+    color: #ff8585;
+}
+
+/* FOOTER */
 
 .footer {
     text-align: center;
-    color: #64748b;
-    margin-top: 22px;
-    font-size: 12px;
+    padding: 22px 0 10px;
+    color: #52657b;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.footer span {
+    color: #00d9ff;
+}
+
+@media(max-width:380px) {
+    .card {
+        padding: 15px;
+    }
+
+    .hero h2 {
+        font-size: 20px;
+    }
+
+    .online {
+        font-size: 9px;
+    }
 }
 </style>
 </head>
@@ -111,34 +416,187 @@ button:disabled {
 
 <div class="container">
 
-    <div class="logo">⚡ FLOW WEB</div>
-    <div class="subtitle">Firebase Latest Account Manager</div>
+    <!-- HEADER -->
 
-    <label>Garena UID</label>
-    <input
-        type="text"
-        id="uid"
-        placeholder="Enter UID"
-        inputmode="numeric"
-    >
+    <header class="header">
+        <div class="brand">
+            <div class="logo">⚡</div>
+            <div>
+                <h1>FLOW WEB</h1>
+                <p>ACCOUNT MANAGEMENT</p>
+            </div>
+        </div>
 
-    <label>JWT Token</label>
-    <textarea
-        id="jwt"
-        placeholder="Paste JWT token here"
-    ></textarea>
+        <div class="online">● SYSTEM</div>
+    </header>
 
-    <button id="updateBtn" onclick="updateFirebase()">
-        UPDATE FIREBASE
-    </button>
+    <!-- HERO -->
+
+    <section class="hero">
+        <small>FIREBASE CONTROL CENTER</small>
+        <h2>Account Manager</h2>
+        <p>Manage your latest Garena account UID and JWT securely from one place.</p>
+    </section>
+
+    <!-- OLD ACCOUNT -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <div class="card-title">
+                <div class="card-icon">◈</div>
+                <div>
+                    <h3>Old Account</h3>
+                    <p>Current Firebase account</p>
+                </div>
+            </div>
+
+            <span class="tag">CURRENT</span>
+        </div>
+
+        <div class="field">
+            <label>EXISTING GARENA UID</label>
+            <div class="input-wrap">
+                <input id="oldUid" type="text" readonly value="Loading...">
+            </div>
+        </div>
+
+        <div class="field">
+            <label>EXISTING JWT TOKEN</label>
+
+            <div class="input-wrap">
+                <textarea
+                    id="oldJwt"
+                    class="jwt-field"
+                    readonly
+                    placeholder="Loading JWT..."
+                ></textarea>
+
+                <button
+                    class="eye-btn"
+                    type="button"
+                    onclick="toggleVisibility('oldJwt', this)"
+                    aria-label="Show or hide old JWT"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <button class="secondary-btn" onclick="loadOldAccount()">
+            ↻ &nbsp; REFRESH ACCOUNT
+        </button>
+
+    </section>
+
+    <!-- NEW ACCOUNT -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <div class="card-title">
+                <div class="card-icon">✚</div>
+                <div>
+                    <h3>New Account</h3>
+                    <p>Enter new account details</p>
+                </div>
+            </div>
+
+            <span class="tag">UPDATE</span>
+        </div>
+
+        <div class="field">
+            <label>GARENA UID</label>
+            <input
+                type="text"
+                id="uid"
+                placeholder="Enter new UID"
+                inputmode="numeric"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="field">
+            <label>JWT TOKEN</label>
+
+            <div class="input-wrap">
+                <textarea
+                    id="jwt"
+                    class="jwt-field"
+                    placeholder="Paste new JWT token here..."
+                    autocomplete="off"
+                ></textarea>
+
+                <button
+                    class="eye-btn"
+                    type="button"
+                    onclick="toggleVisibility('jwt', this)"
+                    aria-label="Show or hide new JWT"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <button
+            class="primary-btn"
+            id="updateBtn"
+            onclick="updateFirebase()"
+        >
+            ⚡ UPDATE FIREBASE
+        </button>
+
+    </section>
+
+    <!-- QUICK LINK -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <div class="card-title">
+                <div class="card-icon">↗</div>
+                <div>
+                    <h3>Quick Access</h3>
+                    <p>Your custom website link</p>
+                </div>
+            </div>
+        </div>
+
+        <a
+            href="https://example.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-card"
+            id="customLink"
+        >
+            <div class="link-left">
+                <div class="link-icon">🌐</div>
+                <div>
+                    <h4>OPEN WEBSITE</h4>
+                    <p>Tap here to visit your link</p>
+                </div>
+            </div>
+
+            <div class="arrow">↗</div>
+        </a>
+
+    </section>
+
+    <!-- STATUS -->
 
     <div class="status" id="status">
-        Status: Waiting for update...
+        ● Initializing Firebase connection...
     </div>
 
-    <div class="footer">
-        FLOW OWNER • Firebase Manager
-    </div>
+    <footer class="footer">
+        POWERED BY <span>FLOW WEB</span> • ACCOUNT MANAGER
+    </footer>
 
 </div>
 
@@ -151,26 +609,122 @@ button:disabled {
 // FIREBASE CONFIGURATION
 // ==================================
 
+const FIREBASE_URL =
+"https://flowweb-1753d-default-rtdb.firebaseio.com";
+
+// ==================================
+// CUSTOM LINK
+// ==================================
+
+const CUSTOM_LINK = "https://example.com";
+
+document.getElementById("customLink").href = CUSTOM_LINK;
+
+// ==================================
+// FIREBASE INITIALIZATION
+// ==================================
+
 const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "flowweb-1753d.firebaseapp.com",
-    databaseURL: "https://flowweb-1753d-default-rtdb.firebaseio.com",
-    projectId: "flowweb-1753d",
-    storageBucket: "YOUR_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    databaseURL: FIREBASE_URL
 };
 
-// ==================================
-// INITIALIZE FIREBASE
-// ==================================
-
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 
 const database = firebase.database();
 
 // ==================================
-// UPDATE LATEST ACCOUNT
+// STATUS FUNCTION
+// ==================================
+
+function showStatus(message, type = "") {
+
+    const status = document.getElementById("status");
+
+    status.innerText = message;
+
+    status.className = "status " + type;
+}
+
+// ==================================
+// EYE ICON SHOW / HIDE
+// ==================================
+
+function toggleVisibility(id, button) {
+
+    const field = document.getElementById(id);
+
+    const isHidden = !field.classList.contains("revealed");
+
+    field.classList.toggle("revealed", isHidden);
+
+    button.innerHTML = isHidden
+        ? `<svg viewBox="0 0 24 24">
+            <path d="M3 3l18 18"/>
+            <path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3 3.8"/>
+            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8"/>
+            <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+           </svg>`
+        : `<svg viewBox="0 0 24 24">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+           </svg>`;
+}
+
+// ==================================
+// LOAD OLD ACCOUNT
+// ==================================
+
+async function loadOldAccount() {
+
+    showStatus("● Loading existing Firebase account...");
+
+    try {
+
+        const snapshot = await database
+            .ref("latest_account")
+            .once("value");
+
+        const data = snapshot.val();
+
+        const oldUid = document.getElementById("oldUid");
+        const oldJwt = document.getElementById("oldJwt");
+
+        oldJwt.classList.remove("revealed");
+
+        const eye = oldJwt.parentElement.querySelector(".eye-btn");
+
+        eye.innerHTML = `
+            <svg viewBox="0 0 24 24">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>`;
+
+        if (!data) {
+
+            oldUid.value = "No account found";
+            oldJwt.value = "";
+
+            showStatus("● Firebase account not found.");
+
+            return;
+        }
+
+        oldUid.value = data.uid || "";
+        oldJwt.value = data.jwt || "";
+
+        showStatus("● Existing Firebase account loaded successfully.", "success");
+
+    } catch (error) {
+
+        showStatus("ERROR: " + error.message, "error");
+
+    }
+}
+
+// ==================================
+// UPDATE FIREBASE
 // ==================================
 
 async function updateFirebase() {
@@ -178,52 +732,85 @@ async function updateFirebase() {
     const uid = document.getElementById("uid").value.trim();
     const jwt = document.getElementById("jwt").value.trim();
 
-    const status = document.getElementById("status");
     const button = document.getElementById("updateBtn");
 
     if (!uid || !jwt) {
-        status.innerText = "Please enter UID and JWT token.";
+
+        showStatus("Please enter UID and JWT token.", "error");
+
         return;
     }
 
     if (!/^\d+$/.test(uid)) {
-        status.innerText = "Invalid UID. Numbers only.";
+
+        showStatus("Invalid UID. Numbers only.", "error");
+
         return;
     }
 
     button.disabled = true;
     button.innerText = "UPDATING...";
 
-    status.innerText = "Connecting to Firebase...";
+    showStatus("● Saving new account to Firebase...");
 
     try {
 
-        await database.ref("latest_account").update({
-
+        const payload = {
             uid: uid,
-
             jwt: jwt,
-
             updated_at: new Date().toISOString()
+        };
 
-        });
+        // PUT replaces the complete latest_account node.
 
-        status.innerText = "SUCCESS: Firebase latest_account updated!";
+        await database.ref("latest_account").set(payload);
+
+        // Verify saved data.
+
+        const snapshot = await database
+            .ref("latest_account")
+            .once("value");
+
+        const saved = snapshot.val();
+
+        if (!saved || saved.uid !== uid || saved.jwt !== jwt) {
+            throw new Error("Firebase verification failed.");
+        }
 
         document.getElementById("uid").value = "";
         document.getElementById("jwt").value = "";
 
+        document.getElementById("jwt").classList.remove("revealed");
+
+        showStatus(
+            "SUCCESS: New account saved. Previous UID and JWT replaced!",
+            "success"
+        );
+
+        await loadOldAccount();
+
+        showStatus(
+            "SUCCESS: Firebase latest_account updated successfully!",
+            "success"
+        );
+
     } catch (error) {
 
-        status.innerText = "ERROR: " + error.message;
+        showStatus("ERROR: " + error.message, "error");
 
     } finally {
 
         button.disabled = false;
-        button.innerText = "UPDATE FIREBASE";
+        button.innerText = "⚡ UPDATE FIREBASE";
 
     }
 }
+
+// ==================================
+// INITIAL LOAD
+// ==================================
+
+loadOldAccount();
 
 </script>
 
